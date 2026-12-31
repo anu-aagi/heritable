@@ -388,7 +388,7 @@ fit_counterpart_model.asreml <- function(model, target) {
   if (target %in% ran_trms_without_specials) {
     target_spcl <- ran_trms[which(ran_trms_without_specials == target)]
     target_ran_frms <- paste(target_spcl, collapse = "-")
-    model_counter <- update(
+    model_counter <- asreml::update.asreml(
       model,
       fixed = as.formula(paste(". ~ . +", target)),
       random = as.formula(paste("~ . -", target_ran_frms)),
@@ -396,7 +396,7 @@ fit_counterpart_model.asreml <- function(model, target) {
     )
   } else if (target %in% fixed_trms) {
     # when target is in fixed
-    model_counter <- update(
+    model_counter <- asreml::update.asreml(
       model,
       fixed = as.formula(paste(". ~ . -", target)),
       random = as.formula(paste("~ . +", target)),
@@ -2140,7 +2140,8 @@ ginv_sym_sparse <- function(
 
     e <- eigen(as.matrix(A), symmetric = TRUE)
 
-    d_inv <- ifelse(e$values > sqrt(.Machine$double.eps), 1 / e$values, 0)
+    eigen_tol <- max(abs(e$values)) * nrow(A) * .Machine$double.eps
+    d_inv <- ifelse(e$values > eigen_tol, 1 / e$values, 0)
 
     e$vectors %*% (d_inv * t(e$vectors))
   }
